@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wangdapao.dao.EmpDao">
+
+    <sql id="columnsName">
+        emp_id , emp_name , emp_age , emp_job,cardid
+    </sql>
+<!-- 根据id查询一个员工信息-->
+    <select id="getEmpById" resultMap="rs_empMap">
+        select <include refid="columnsName"/> from t_emp where emp_id = #{id}
+    </select>
+
+<!--    插入一个员工信息-->
+    <insert id="insertEmp"  parameterType="Emp" useGeneratedKeys="true" keyProperty="cardid">
+        insert into t_emp values(#{id},#{name},#{age},#{job},#{cardid})
+    </insert>
+
+<!--    更新一个员工信息-->
+    <update id="updateEmp" parameterType="Emp">
+        update t_emp set emp_name = #{name}, emp_age = #{age}, emp_job = #{job} where emp_id = #{id}
+    </update>
+
+<!--    删除一个员工信息-->
+    <delete id="deleteEmp" parameterType="int">
+        delete from t_emp where emp_id = #{id}
+    </delete>
+<!--    一对一，联表查询-->
+    <resultMap id="rs_empMap" type="Emp">
+        <id property="id" column="emp_id"/>
+        <result property="name" column="emp_name"/>
+        <result property="age" column="emp_age"/>
+        <result property="job" column="emp_job"/>
+
+        <association property="card" javaType="Card">
+            <id property="id" column="cardid"/>
+<!--            <result property="code" column="code"/>-->
+        </association>
+    </resultMap>
+    <resultMap id="rs_empcard" type="Emp">
+        <id property="id" column="emp_id"/>
+        <result property="name" column="emp_name"/>
+        <result property="age" column="emp_age"/>
+        <result property="job" column="emp_job"/>
+
+        <association property="card" javaType="Card" column="cardid" select="com.wangdapao.dao.CardDao.getCardById">
+        </association>
+    </resultMap>
+
+    <select id="getEmpInfoAndCardInfo" resultMap="rs_empcard">
+        select * from t_emp,t_card where t_emp.cardid = t_card.id and t_emp.emp_id = #{empId}
+    </select>
+
+</mapper>
